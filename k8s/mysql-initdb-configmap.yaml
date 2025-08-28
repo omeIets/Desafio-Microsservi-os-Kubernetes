@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-initdb-config
+  namespace: app-namespace-aluno
+data:
+  init.sql: |
+    CREATE TABLE IF NOT EXISTS alunos (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      nome VARCHAR(100) NOT NULL,
+      matricula VARCHAR(100) NOT NULL UNIQUE,
+      senha VARCHAR(255) NOT NULL
+    );
+
+    INSERT INTO alunos (nome, matricula, senha) VALUES
+    ('João Almeida', '20252ewbj0367', 'senha123'),
+    ('Ana Beatriz', '20252ewbj8968', 'senha123'),
+    ('Carlos Pereira', '20252ewbj3857', 'senha123'),
+    ('Luiza Fernandes', '20252ewbj9352', 'senha123'),
+    ('Pedro Santos', '20252ewbj1146', 'senha123'),
+    ('Mariana Lima', '20252ewbj0586', 'senha123'),
+    ('Rafael Costa', '20252ewbj9943', 'senha123'),
+    ('Juliana Rocha', '20252ewbj0374', 'senha123'),
+    ('Felipe Gomes', '20252ewbj0058', 'senha123'),
+    ('Camila Dias', '20252ewbj2345', 'senha123');
+
+    -- Tabela de boletim
+    CREATE TABLE IF NOT EXISTS boletim (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      aluno_id INT,
+      materia VARCHAR(100),
+      nota DECIMAL(4,2),
+      FOREIGN KEY (aluno_id) REFERENCES alunos(id)
+    );
+
+    INSERT INTO boletim (aluno_id, materia, nota) VALUES
+    (1, 'Matemática', 8.5),
+    (2, 'Português', 9.0),
+    (3, 'História', 7.2);
+
+    -- Tabela de diário de aulas
+    CREATE TABLE IF NOT EXISTS diario (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      materia VARCHAR(100),
+      data DATE,
+      descricao TEXT
+    );
+
+    INSERT INTO diario (materia, data, descricao) VALUES
+    ('Cálculo 1', '2025-08-20', 'Introdução à derivadas'),
+    ('Algoritmo e Estrutura de Dados', '2025-08-21', 'Apresentação seminários sobre árvores binárias de decisão');
+
+    -- Tabela de solicitações de documentos
+    CREATE TABLE IF NOT EXISTS documentos (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      aluno_id INT,
+      tipo VARCHAR(100),
+      status VARCHAR(50),
+      data_solicitacao DATE,
+      FOREIGN KEY (aluno_id) REFERENCES alunos(id)
+    );
+
+    INSERT INTO documentos (aluno_id, tipo, status, data_solicitacao) VALUES
+    (1, 'Declaração de matrícula', 'Em andamento', '2025-08-22'),
+    (2, 'Histórico escolar', 'Concluído', '2025-08-21');
+
+    -- Tabela de horários de aulas
+    CREATE TABLE IF NOT EXISTS horario (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      materia VARCHAR(100),
+      dia_semana VARCHAR(20),
+      horario_inicio TIME,
+      horario_fim TIME
+    );
+
+    INSERT INTO horario (materia, dia_semana, horario_inicio, horario_fim) VALUES
+    ('Matemática', 'Segunda-feira', '08:00', '09:40'),
+    ('Português', 'Terça-feira', '10:00', '11:40');

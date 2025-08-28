@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: app-namespace-aluno
+data:
+  nginx.conf: |
+    worker_processes  1;
+
+    events { worker_connections 1024; }
+
+    http {
+      include       /etc/nginx/mime.types;
+      default_type  application/octet-stream;
+      sendfile      on;
+      keepalive_timeout  65;
+
+      # Kubernetes services DNS resolution
+      upstream boletim_upstream {
+        server boletim:80;
+      }
+
+      upstream diario_upstream {
+        server diario:80;
+      }
+
+      upstream documentos_upstream {
+        server documentos:80;
+      }
+
+      upstream horario_upstream {
+        server horario:80;
+      }
+
+      server {
+        listen 80;
+        server_name _;
+
+        # Rota para o serviço Boletim
+        location /boletim/ {
+          proxy_pass http://boletim_upstream;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        # Rota para o serviço Diário
+        location /diario/ {
+          proxy_pass http://diario_upstream;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        # Rota para o serviço Documentos
+        location /documentos/ {
+          proxy_pass http://documentos_upstream;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        # Rota para o serviço Horário
+        location /horario/ {
+          proxy_pass http://horario_upstream;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        # Home simples
+        location / {
+          return 200 "Aplicacao rodando. Endpoints disponiveis: /boletim/, /diario/, /documentos/ e /horario/";
+          add_header Content-Type text/plain;
+        }
+        }
+      }

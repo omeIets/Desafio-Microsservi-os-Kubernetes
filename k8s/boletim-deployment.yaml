@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: boletim
+  namespace: app-namespace-aluno
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: boletim
+  template:
+    metadata:
+      labels:
+        app: boletim
+    spec:
+      containers:
+      - name: boletim
+        image: omelets/boletim:3.0
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "250m"
+        ports:
+        - containerPort: 3000
+        env:
+          - name: DB_HOST
+            value: mysql
+          - name: DB_USER
+            value: root
+          - name: DB_PASS
+            valueFrom:
+              secretKeyRef:
+                name: mysql-secret
+                key: MYSQL_ROOT_PASSWORD
+          - name: DB_NAME
+            valueFrom:
+              secretKeyRef:
+                name: mysql-secret
+                key: MYSQL_DATABASE
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: boletim
+  namespace: app-namespace-aluno
+spec:
+  selector:
+    app: boletim
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000
+  type: ClusterIP
